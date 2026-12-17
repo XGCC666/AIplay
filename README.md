@@ -26,8 +26,8 @@ flowchart LR
     G2["HTTP / JSON-RPC 游戏端\n(如 Balatro / Stardew 桥)"]
   end
 
-  subgraph Adapters["统一 TypeScript 适配层（独立仓库）"]
-    A1["aiplay-adapter-*\n(Node.js 24.12+ · 单在途 / 校验 / 只读默认)"]
+  subgraph Adapters["AIplay 创意工坊（统一适配目录）"]
+    A1["AIplay-workshop/adapters\n(Node.js 24.12+ · 单在途 / 校验 / 只读默认)"]
   end
 
   subgraph Hub["AIplay 桌面中枢 (127.0.0.1:8000)"]
@@ -65,6 +65,7 @@ flowchart LR
 - **零门槛离线整理**：未配置任何大模型时，勾选「离线整理」即可按本地规则生成攻略、评分表或接口演练草稿并直接试用。
 
 ### 4. 本地创意工坊与只读接口演练
+- **[逛 AIplay 创意工坊](https://github.com/XGCC666/AIplay-workshop)**：下载四款游戏的接口卡和通用模板，在「创意工坊 → 导入投稿包」中逐张打开。当前版本通过文件导入，不会自动联网同步。
 - **9 份内置原创作品**：随程序附带攻略、权重与接口样例，支持 **「拿来改写」** 副本编辑与 **「试一手」** 沙箱预览，不会直接改动真实游戏数据。
 - **本地 JSON 投稿包互传**：支持导入/导出 `aiplay-workshop-v1` 格式 JSON（128 KiB 上限，自动拦截常见密钥与本机路径样式）；当前为纯本地作品库，不向任何公网服务器自动上传。
 - **单文件演练桥导出**：可把接口作品导出为 `.cjs` 只读演练脚本，手动以 Node.js 24 运行（仅连本机端口、8 秒后自动撤销动作、拒绝执行真实操作），方便开发者先跑通协议闭环。
@@ -114,19 +115,12 @@ AIplay 主程序自带 Steam 游戏库扫描，目前已支持以下游戏的接
 | **《喂龙高手》** *(Feed the Scorchpot)* | `window`（专属画框伴侣） | 仅启动与原位嵌框伴侣，不修改游戏文件、不读取局面也不发送动作 |
 | **社区收录游戏** *(如《泰拉瑞亚》《杀戮尖塔》初代等)* | 牛皮纸套「社区 · 待装」 | 展示上游开源仓库、透明安装预览与还原入口，不自动执行未核验脚本 |
 
-### 统一语言游戏适配生态（TypeScript / Node.js 24.12+ · `v0.1.0`）
+### 创意工坊与新游戏接入
 
-为了让后续接入任何新游戏都拥有统一的协议层、安全边界与测试规范，我们从主程序中抽离出一套**原创、零外部 Mod 夹带、统一 TypeScript 实现**的适配器模板与四个独立游戏适配项目（MIT 开源）：
+[AIplay 创意工坊](https://github.com/XGCC666/AIplay-workshop) 集中维护《杀戮尖塔 2》《小丑牌》《邪恶冥刻》《星露谷物语》和通用模板。
 
-| 仓库 | 传输协议 | 默认游戏端口 | 能力范围与核心约束 | 当前验证状态 |
-| --- | --- | --- | --- | --- |
-| **[`aiplay-adapter-template`](https://github.com/XGCC666/aiplay-adapter-template)** | WebSocket / HTTP | `18100` | 通用适配模板与脚手架（`npm run new` 一键生成新项目），内置 Signal Garden 示例、只读演练、单在途与回执停机保护 | 10/10 单元 + AIplay 中枢联调通过 |
-| **[`aiplay-adapter-sts2`](https://github.com/XGCC666/aiplay-adapter-sts2)** | WebSocket | `18101` | 杀戮尖塔 2：对接外部 `.NET 9 / neuro-sts2`；开放 18 项战斗/选牌/地图/奖励/商店/事件白名单动作，拒联机与开档 | 10/10 单元 + 中枢联调（待真实游戏实机验收） |
-| **[`aiplay-adapter-balatro`](https://github.com/XGCC666/aiplay-adapter-balatro)** | HTTP (JSON-RPC) | `12346` | 小丑牌：对接外部 `BalatroBot`；按阶段开放 14 项盲注/出弃牌/结算/商店/补充包动作，隐藏暗牌，不自动开局 | 11/11 单元 + 中枢联调（待真实游戏实机验收） |
-| **[`aiplay-adapter-inscryption`](https://github.com/XGCC666/aiplay-adapter-inscryption)** | WebSocket | `18102` | 邪恶冥刻：按 `NeuroInscryption 1.2.0` 枚举约束 10 项动作，拒投降；中枢暂停仅约束此通道 | 10/10 单元 + 中枢联调（正式 Steam 握手尚未证实） |
-| **[`aiplay-adapter-stardew`](https://github.com/XGCC666/aiplay-adapter-stardew)** | HTTP | `7850` | 星露谷物语：对接 `SMAPI + JunimoBridge 0.4.0`；仅状态摘要与 `face` 原地转向，主菜单自动撤动作并暂停 | 11/11 单元 + 中枢联调（待真实游戏实机验收） |
-
-> **使用提示**：这四个独立适配器均为**外置进程**，尚未替换已发布的 `AIplay v1.0.0` 内置桥。使用时请确保**同一牌桌不要同时启用内置桥和独立适配器**。所有仓库仅包含适配器源码与测试夹具，不含任何游戏本体、加载器或第三方 Mod。
+- **玩家**：从[接口卡目录](https://github.com/XGCC666/AIplay-workshop/tree/main/cards)下载 JSON，导入后点「试一手」或「拿来改写」。卡片只演练局面和动作，不安装插件、不操控游戏。
+- **开发者**：从[统一适配目录](https://github.com/XGCC666/AIplay-workshop/tree/main/adapters)生成新游戏子目录，复用 TypeScript 协议、连接保护和测试。外置适配器仍需对应的游戏端插件，已完成模拟联调，尚未完成真实游戏验收。不要和 v1.0.0 内置桥同时占用同一牌桌。
 
 ---
 
