@@ -1,0 +1,15 @@
+{
+  "runtimeVersion": "1.0.0",
+  "minShellApiVersion": 2,
+  "maxShellApiVersion": 2,
+  "entries": {
+    "contracts": "./contracts.js",
+    "brain": "./brain/brain.js",
+    "compressor": "./brain/compressor.js",
+    "validator": "./brain/validator.js",
+    "translator": "./brain/translator.js",
+    "mockGame": "./mock-game/client.js",
+    "ui": "./ui/index.html"
+  },
+  "notes": "AIplay 1.0 · 模型列表、AI 工作台、离线创意工坊、接口演练及场景评分。新功能需配套 AIplay.exe。"
+}

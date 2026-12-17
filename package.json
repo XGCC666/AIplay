@@ -1,0 +1,51 @@
+{
+  "name": "aiplay",
+  "version": "1.0.0",
+  "description": "AIplay · 独立游戏 AI 工作台与创意工坊",
+  "author": "AIplay",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/XGCC666/AIplay.git" },
+  "private": true,
+  "main": "lib/main.js",
+  "scripts": {
+    "compile": "tsc",
+    "start": "npm run compile && electron .",
+    "test": "npm run compile && node --test tests/*.test.cjs runtime/tests/*.test.js",
+    "dist": "npm run compile && electron-builder --win portable --x64",
+    "release": "node tools/release.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3",
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/ws": "^8",
+    "typescript": "5.9.3",
+    "electron": "45.3.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.indieai.hub",
+    "productName": "AIplay",
+    "asar": true,
+    "files": [
+      "lib/**/*",
+      "runtime/**/*",
+      "shell/*.cjs",
+      "shell/*.pem",
+      "shell/*.png",
+      "tools/mcp-stdio-bridge.cjs",
+      "notices/**/*",
+      "!runtime/**/node_modules/**",
+      "!runtime/**/.git/**",
+      "!runtime/**/.env*"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "shell/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "AIplay.exe"
+    }
+  }
+}

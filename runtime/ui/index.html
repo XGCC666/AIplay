@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' mediastream:; base-uri 'none'; form-action 'none'">
+  <title>AIplay · 午后三点的插卡机</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./creative.css" />
+</head>
+<body class="layout-hub">
+  <div class="sun-shaft" aria-hidden="true"></div>
+
+  <!-- 轻快开机开幕层（--self-check、关闭动画或 reduceMotion 时自动秒过） -->
+  <div class="boot-splash" id="boot-splash" hidden aria-label="开机动画" role="dialog" aria-modal="true">
+    <div class="boot-frame">
+      <div class="boot-emblem" aria-hidden="true">
+        <svg class="boot-svg" viewBox="0 0 140 120" width="128" height="110">
+          <rect x="28" y="42" width="84" height="62" rx="10" fill="#F6EEDC" stroke="#2B211A" stroke-width="2" />
+          <rect x="44" y="38" width="52" height="9" rx="3" fill="#C4BCAF" stroke="#2B211A" stroke-width="1.5" />
+          <g class="boot-cart-drop">
+            <rect x="49" y="14" width="42" height="32" rx="4" fill="#A4B79A" stroke="#2B211A" stroke-width="1.6" />
+            <rect x="55" y="18" width="30" height="12" rx="2" fill="#FFF9ED" />
+            <circle cx="80" cy="24" r="2.2" fill="#3B6E52" />
+          </g>
+          <rect x="40" y="56" width="60" height="28" rx="4" fill="#F3F0DC" stroke="#D4CEB6" stroke-width="1.5" />
+          <line x1="48" y1="66" x2="80" y2="66" stroke="#2B211A" stroke-width="2" stroke-linecap="round" />
+          <line x1="48" y1="74" x2="68" y2="74" stroke="#6A5A4D" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="74" y="90" width="26" height="8" rx="3" fill="#B93A2B" />
+        </svg>
+      </div>
+      <div class="boot-title-group">
+        <div class="boot-kicker">INDIE DECK · 03</div>
+        <h2 class="boot-title">AIplay</h2>
+        <div class="boot-ver-line">
+          <span class="printed-ver" id="boot-ver-pill">v1.0.0</span>
+          <span class="boot-sub-tag" id="boot-mode-tag">午后三点 · 日光桌面</span>
+        </div>
+      </div>
+      <div class="boot-progress-track" aria-hidden="true">
+        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      </div>
+      <ul class="boot-steps" id="boot-steps">
+        <li data-bstep="0"><span class="b-dot"></span>壳层底座</li>
+        <li data-bstep="1"><span class="b-dot"></span>协议通道</li>
+        <li data-bstep="2"><span class="b-dot"></span>卡带就绪</li>
+        <li data-bstep="3"><span class="b-dot"></span>展开桌面</li>
+      </ul>
+      <button type="button" class="boot-skip" id="btn-boot-skip">点击任意处或按 Esc 跳过</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 极克制印刷字顶栏（无药丸框堆砌，保留全部旧导航与体检入口） -->
+    <header class="printed-topbar">
+      <nav class="printed-nav" id="hub-nav" aria-label="主导航">
+        <span class="printed-brand-group">
+          <span class="printed-brand">AIplay</span>
+          <span class="printed-ver" id="eyebrow">v1.0.0</span>
+        </span>
+        <button type="button" class="nav-link active" data-view="games" id="nav-games">游戏库</button>
+        <button type="button" class="nav-link" data-view="studio" id="nav-studio">AI 工作台</button>
+        <button type="button" class="nav-link" data-view="workshop" id="nav-workshop">创意工坊</button>
+        <button type="button" class="nav-link" data-view="playbook" id="nav-playbook">攻略</button>
+        <div class="more-nav-wrap" id="more-nav-wrap">
+          <button type="button" class="nav-link" id="nav-more" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu">更多 ▾</button>
+          <div class="more-menu" id="more-menu" role="menu" hidden>
+            <button type="button" class="more-item" role="menuitem" data-view="play" id="nav-play">牌桌舞台</button>
+            <button type="button" class="more-item" role="menuitem" data-view="weights" id="nav-weights">权重文件库</button>
+            <button type="button" class="more-item" role="menuitem" data-view="settings" id="nav-settings">大脑与 MCP</button>
+            <button type="button" class="more-item" role="menuitem" data-view="update" id="nav-update" data-tab="update">热更新与回滚</button>
+            <div class="more-divider" role="separator"></div>
+            <button type="button" class="more-item" role="menuitem" id="demo">模拟牌桌演示</button>
+            <button type="button" class="more-item" role="menuitem" id="demo-mutation">抽牌刹车演示</button>
+            <button type="button" class="more-item" role="menuitem" id="btn-toggle-add-game">+ 绑定自定义游戏</button>
+            <button type="button" class="more-item" role="menuitem" id="btn-scan-games">重新扫描游戏库</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="printed-right">
+        <div class="dock-mini-actions" id="dock-mini-actions">
+          <button type="button" class="nav-link small-link" id="btn-dock-preview" title="切换单窗实时预览">预览</button>
+          <button type="button" class="nav-link small-link active" id="btn-dock-top" title="切换窗口置顶">置顶</button>
+          <button type="button" class="nav-link small-link" id="btn-dock-hub" title="展开插卡机桌面">桌面</button>
+        </div>
+        <button type="button" class="nav-link diag-link" id="btn-open-diagnostics" title="一键只读系统体检">体检</button>
+        <label class="search-line" id="search-line-wrap">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#6A5A4D" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><line x1="10.7" y1="10.7" x2="14" y2="14" stroke-linecap="round"/></svg>
+          <input type="search" id="games-search" placeholder="找游戏或社区插件…" aria-label="筛选游戏" autocomplete="off" />
+          <button type="button" id="btn-clear-search" class="search-clear-btn" hidden aria-label="清空搜索">×</button>
+        </label>
+      </div>
+    </header>
+
+    <!-- 轻提示条 -->
+    <div class="toast-bar" id="toast-bar" hidden>
+      <span class="toast-text" id="toast-text"></span>
+      <button type="button" class="toast-close" id="btn-toast-close" aria-label="关闭提示">×</button>
+    </div>
+
+    <!-- 主工作区：严格 flex:1; min-height:0; overflow:hidden -->
+    <main class="workspace">
+      <!-- ==================== 主桌面：左桌（卡带 / 同格舞台）+ 右侧 300px/232px 实体插卡机 ==================== -->
+      <div class="desk-grid" id="deck-desk-shell">
+        <!-- 左列：与 #stage-viewport 同格且祖先绝不缩放 -->
+        <div class="left-desk" id="left-desk">
+          <!-- 视图 1：午后日光裸放卡带桌 + 底部细木抽屉 -->
+          <section class="left-desk-pane" id="view-games">
+            <!-- 启动提示条（仅在发生错误/取消提醒且未切入舞台时轻提示） -->
+            <div class="launch-banner" id="launch-banner" hidden>
+              <span class="launch-banner-text" id="launch-banner-text"></span>
+              <div class="launch-banner-actions">
+                <button type="button" class="paper-btn small primary" id="btn-banner-retry" hidden>重试</button>
+                <button type="button" class="paper-btn small" id="btn-banner-cancel" hidden>取消</button>
+                <button type="button" class="paper-btn small ghost" id="btn-banner-dismiss" hidden>关闭</button>
+              </div>
+            </div>
+
+            <!-- 添加自定义游戏折叠纸条 -->
+            <form class="add-game-bar" id="add-game-form" hidden>
+              <input id="custom-game-name" type="text" placeholder="游戏名称（如：空洞骑士）" required />
+              <input id="custom-game-path" type="text" placeholder="选择游戏主程序 .exe" readonly required />
+              <button type="button" class="paper-btn small" id="btn-pick-custom-exe">选 .exe</button>
+              <select id="custom-game-proto" aria-label="连接协议">
+                <option value="neuro-sdk">Neuro SDK 直连</option>
+                <option value="balatro-rpc">小丑牌 RPC 桥接</option>
+              </select>
+              <button type="submit" class="paper-btn small primary">保存</button>
+              <button type="button" class="paper-btn small ghost" id="btn-cancel-add-game">取消</button>
+            </form>
+
+            <!-- 裸放 3×2 复古顶插 ROM 卡带与牛皮纸套 -->
+            <div class="cartridge-spread" id="cartridge-spread">
+              <div class="cart-grid" id="cart-grid"></div>
+            </div>
+
+            <!-- 底部细木抽屉拉手（收纳其余未适配 Steam 游戏，默认安静合上） -->
+            <div class="desk-drawer-bar" id="desk-drawer-bar">
+              <button class="wood-handle" id="btn-drawer" type="button" aria-expanded="false" aria-controls="other-games-drawer">
+                <span class="handle-bar" aria-hidden="true"></span>
+                <span id="drawer-handle-label">其他游戏 0</span>
+              </button>
+            </div>
+
+            <!-- 展开后的细木抽屉内容层（盖在桌面下半，零横溢、可滚动、点击收起） -->
+            <div class="other-games-drawer" id="other-games-drawer" hidden>
+              <div class="other-drawer-head">
+                <span class="other-drawer-title" id="other-drawer-title">其他已装 Steam 游戏（暂未适配直连，可绑定主程序画框游玩）</span>
+                <button type="button" class="paper-btn small ghost" id="btn-close-other-drawer">合上抽屉 ▾</button>
+              </div>
+              <div class="other-steam-grid" id="other-games-list"></div>
+            </div>
+          </section>
+
+          <!-- 视图 2：同格游戏舞台（原位嵌框 / 只读预览 / 模拟牌桌 / 启动剧场） -->
+          <section class="left-desk-pane play-stage-pane" id="view-play" hidden>
+            <div class="stage-canvas" id="stage-canvas">
+              <div class="stage-frame-bar" id="stage-frame-bar">
+                <div class="stage-frame-status">
+                  <span class="stage-dot" id="stage-embed-dot"></span>
+                  <strong id="stage-frame-label">中央专属游戏画框</strong>
+                  <span class="muted" id="stage-frame-dim">边界已锁定</span>
+                </div>
+                <div class="stage-frame-actions">
+                  <button type="button" class="paper-btn small primary" id="btn-stage-embed">嵌入画框</button>
+                  <button type="button" class="paper-btn small" id="btn-stage-detach" hidden>弹出独立窗</button>
+                  <button type="button" class="paper-btn small ghost" id="btn-stage-preview-alt">只读预览</button>
+                  <button type="button" class="paper-btn small ghost" id="btn-stage-games-alt">回卡带桌</button>
+                </div>
+              </div>
+
+              <!-- 关动画 / reduceMotion 下的静态进度与取消条 -->
+              <div class="stage-launch-bar" id="stage-launch-bar" hidden>
+                <div class="stage-launch-info">
+                  <span class="status-chip" id="static-launch-step">启动中</span>
+                  <strong id="static-launch-title">正在启动游戏</strong>
+                  <span class="muted" id="static-launch-msg"></span>
+                  <span class="muted" id="static-launch-timer"></span>
+                </div>
+                <div class="stage-launch-actions">
+                  <button type="button" class="paper-btn small primary" id="btn-static-launch-retry" hidden>重试</button>
+                  <button type="button" class="paper-btn small" id="btn-static-launch-cancel" hidden>取消等待</button>
+                  <button type="button" class="paper-btn small ghost" id="btn-static-launch-dismiss" hidden>关闭</button>
+                </div>
+              </div>
+
+              <div class="stage-viewport" id="stage-viewport">
+                <!-- 0. 启动剧场遮罩（严锁在画框内；展开时自动隐藏底层 Win32 原生游戏窗） -->
+                <div class="launch-curtain" id="launch-curtain" data-theme="generic" hidden>
+                  <div class="curtain-body">
+                    <div class="curtain-hero" id="curtain-hero" aria-hidden="true">
+                      <img class="curtain-real-icon" id="curtain-game-icon" alt="" hidden />
+                      <div class="hero-art hero-sts2">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#F8EFE0" />
+                          <path d="M58 10 L86 76 L30 76 Z" fill="#C68169" opacity="0.32" />
+                          <path d="M58 18 L77 74 L39 74 Z" fill="none" stroke="#8C4936" stroke-width="2" />
+                          <path d="M58 29 L66 47 L58 55 L50 47 Z" fill="#B93A2B" opacity="0.82" />
+                          <line x1="18" y1="74" x2="98" y2="74" stroke="#6A5A4D" stroke-width="1.4" />
+                        </svg>
+                      </div>
+                      <div class="hero-art hero-balatro">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#F3F5F4" />
+                          <rect x="33" y="12" width="50" height="62" rx="6" fill="#FFF9ED" stroke="#536E80" stroke-width="2" />
+                          <path d="M58 24 L71 43 L58 62 L45 43 Z" fill="#B93A2B" opacity="0.84" />
+                        </svg>
+                      </div>
+                      <div class="hero-art hero-inscryption">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#F4F0E5" />
+                          <path d="M26 74 L58 22 L90 74" fill="none" stroke="#5E523D" stroke-width="2" />
+                          <circle cx="47" cy="48" r="4.5" fill="#C97E28" />
+                          <circle cx="69" cy="48" r="4.5" fill="#C97E28" />
+                        </svg>
+                      </div>
+                      <div class="hero-art hero-stardew">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#EFF4EA" />
+                          <path d="M0 64 Q36 52 72 62 T116 58 L116 86 L0 86 Z" fill="#A4B79A" opacity="0.65" />
+                          <path d="M58 17 L62.5 31.5 L77 36 L62.5 40.5 L58 55 L53.5 40.5 L39 36 L53.5 31.5 Z" fill="#3B6E52" />
+                        </svg>
+                      </div>
+                      <div class="hero-art hero-scorchpot">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#FAF3E2" />
+                          <polygon points="58,14 82,28 82,58 58,72 34,58 34,28" fill="#DBB46F" opacity="0.34" stroke="#8C6A2E" stroke-width="2" />
+                          <circle cx="58" cy="43" r="10" fill="#C68169" opacity="0.78" />
+                        </svg>
+                      </div>
+                      <div class="hero-art hero-generic">
+                        <svg viewBox="0 0 116 86" width="108" height="80">
+                          <rect width="116" height="86" rx="8" fill="#F6EEDC" />
+                          <circle cx="58" cy="43" r="24" fill="none" stroke="#6A5A4D" stroke-width="1.8" stroke-dasharray="5 5" />
+                          <path d="M58 26 L62 39 L75 43 L62 47 L58 60 L54 47 L41 43 L54 39 Z" fill="#3B6E52" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="curtain-badge" id="curtain-badge">正在准备启动</div>
+                    <h3 class="curtain-title" id="curtain-title">正在唤醒游戏舞台</h3>
+                    <p class="curtain-message" id="curtain-message">正在检查路径与神经协议通道…</p>
+                    <p class="curtain-hint" id="curtain-hint" hidden></p>
+
+                    <ol class="curtain-steps" id="curtain-steps">
+                      <li data-lstep="0"><span>1</span>准备</li>
+                      <li data-lstep="1"><span>2</span>启游</li>
+                      <li data-lstep="2"><span>3</span>寻窗</li>
+                      <li data-lstep="3"><span>4</span>嵌框</li>
+                      <li data-lstep="4"><span>5</span>就绪</li>
+                    </ol>
+
+                    <div class="curtain-meta-row">
+                      <span class="curtain-timer" id="curtain-timer">已等待 0.0s</span>
+                    </div>
+
+                    <div class="curtain-actions">
+                      <button type="button" class="paper-btn primary" id="btn-curtain-retry" hidden>重新启动</button>
+                      <button type="button" class="paper-btn" id="btn-curtain-cancel">取消等待</button>
+                      <button type="button" class="paper-btn ghost" id="btn-curtain-dismiss" hidden>收起提示</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- A. 原位嵌框底板 -->
+                <div class="embedded-stage-matte" id="embedded-stage-matte" hidden>
+                  <div class="matte-caption">
+                    <div class="stage-ornament">✦ 专属画框已锁定 ✦</div>
+                    <strong id="embedded-matte-title">真游戏正在此画框内原生运行</strong>
+                    <p class="muted" id="embedded-matte-tip">游戏已嵌入此画框；切页或打开弹窗时自动避让不穿透，按右侧「退带」即可安全归还独立窗口。</p>
+                  </div>
+                </div>
+
+                <!-- B. 只读预览备选模式 -->
+                <div class="preview-shell" id="preview-shell" hidden>
+                  <div class="preview-overlay-top">
+                    <span class="readonly-badge">只读预览</span>
+                    <span class="preview-name" id="preview-title">游戏画面</span>
+                    <div class="preview-btns">
+                      <button type="button" class="paper-btn primary small" id="btn-preview-to-embed">改为画框嵌入</button>
+                      <button type="button" class="paper-btn small" id="btn-focus-game">切到游戏</button>
+                    </div>
+                  </div>
+                  <video id="preview-video" autoplay muted playsinline></video>
+                  <div class="preview-min-banner" id="preview-min-banner" hidden>
+                    <strong>检测到游戏窗口已最小化，预览暂时定格</strong>
+                    <p>点下方「改为画框嵌入」把游戏嵌进工作台，就不会因为最小化停帧。</p>
+                    <div class="stage-cta-row">
+                      <button type="button" class="paper-btn primary" id="btn-min-to-embed">立即嵌入画框</button>
+                      <button type="button" class="paper-btn" id="btn-min-restore">恢复独立窗口</button>
+                    </div>
+                  </div>
+                  <div class="preview-empty" id="preview-empty" hidden>
+                    <div class="preview-empty-box">
+                      <div id="preview-empty-msg">未捕获到游戏窗口，请确认游戏已启动，或改为画框嵌入。</div>
+                      <button type="button" class="paper-btn small primary" id="btn-preview-retry">重试捕获</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- C. 模拟牌桌互动区 -->
+                <div class="mock-stage" id="mock-stage" hidden>
+                  <div class="mock-banner">
+                    <span class="mock-pill">模拟牌桌 · 本机离线验证</span>
+                    <span class="ver-stamp" id="mock-round-badge">第 1 回合</span>
+                  </div>
+                  <div class="mock-arena">
+                    <div class="vitals-stage" id="mock-vitals"></div>
+                    <div class="fan-stage">
+                      <div id="hand" class="card-fan" aria-label="当前手牌"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- D. 空舞台引导（保留剧场预览按钮供自检与体验） -->
+                <div class="stage-placeholder" id="stage-placeholder">
+                  <div class="stage-ornament">✦ 午后三点 · 游戏舞台 ✦</div>
+                  <h3 id="stage-title">把卡带插进右侧铝槽，游戏画面就会落在这里</h3>
+                  <p id="stage-desc" class="muted">
+                    原生帧率直接鼠标游玩，画框与右侧插卡机严丝合缝，切页或弹窗自动避让，按「退带」原样归还独立窗口。
+                  </p>
+                  <div class="stage-cta-row">
+                    <button type="button" class="paper-btn primary" id="btn-dock-arrange">嵌入当前游戏</button>
+                    <button type="button" class="paper-btn" id="btn-open-preview">只读预览</button>
+                    <button type="button" class="paper-btn ghost" id="btn-dock-attach">侧边贴合</button>
+                    <button type="button" class="paper-btn ghost" id="btn-go-games">回卡带桌</button>
+                  </div>
+                  <div class="stage-preview-row">
+                    <button type="button" class="paper-btn small ghost" id="btn-preview-sts2-curtain">尖塔预览</button>
+                    <button type="button" class="paper-btn small ghost" id="btn-preview-balatro-curtain">小丑牌预览</button>
+                    <button type="button" class="paper-btn small ghost" id="btn-preview-inscryption-curtain">邪恶冥刻预览</button>
+                    <button type="button" class="paper-btn small ghost" id="btn-preview-stardew-curtain">星露谷预览</button>
+                    <button type="button" class="paper-btn small ghost" id="btn-preview-scorchpot-curtain">喂龙高手预览</button>
+                  </div>
+                  <div class="dock-tip muted" id="dock-status-tip"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右列：午后三点奶油实体插卡机（300px / 960窄窗 232px，兼 #companion-rail） -->
+        <aside class="deck-column" id="companion-rail">
+          <div class="deck-headroom" aria-hidden="true"></div>
+          <div class="deck-machine" id="deck-machine">
+            <!-- z-index 1-2: 槽后背板 + 暗槽腔 + 弹簧防尘门 -->
+            <div class="slot-back-wall" aria-hidden="true"></div>
+            <div class="slot-cavity" id="slot-target" aria-hidden="true">
+              <div class="slot-warm-catch"></div>
+              <div class="slot-dust-door" id="slot-dust-door"></div>
+            </div>
+
+            <!-- z-index 5: 实体插卡承载层（严格位于磨砂铝前唇 z:10 后方，真实遮挡吃掉下方画幅！） -->
+            <div class="slot-cartridge-layer" id="slot-cartridge-layer" aria-hidden="true">
+              <div class="docked-cart-holder" id="docked-cart-holder"></div>
+            </div>
+
+            <!-- z-index 10: 奶油机身正面 + 磨砂铝前唇 -->
+            <div class="deck-chassis">
+              <div class="aluminum-front-lip" aria-hidden="true"></div>
+
+              <div class="deck-engraving">
+                <span>INDIE DECK · 03</span>
+                <span class="deck-pilot">
+                  <span class="pilot-dot" id="pilot-dot"></span>
+                  <span id="pilot-label">空槽待机</span>
+                </span>
+              </div>
+
+              <!-- 一整张语义墨水屏（无嵌套多层卡片堆砌） -->
+              <div class="eink-window" id="eink-window">
+                <div class="eink-kicker">
+                  <span class="eink-kicker-left-wrap">
+                    <img class="eink-game-icon" id="eink-game-icon" alt="" hidden />
+                    <span id="eink-kicker-left">插槽空闲</span>
+                  </span>
+                  <span class="ver-stamp-ink" id="state-ver">v0</span>
+                </div>
+
+                <!-- 可平滑滚动的墨水屏主读数区 -->
+                <div class="eink-main-scroll" id="eink-main-scroll">
+                  <div class="eink-headline" id="headline">把卡带插进来</div>
+                  <div class="eink-subrow" id="eink-live-meta" hidden>
+                    <span class="scene-tag-ink" id="scene-summary">未接入游戏</span>
+                    <span class="token-tag-ink" id="token-badge">省 0%</span>
+                  </div>
+                  <div class="run-pill-row" id="run-pill-row" hidden></div>
+                  <div id="vitals" class="vitals" hidden></div>
+                  <div class="eink-body" id="hint">从左侧桌面拎起任意一盘卡带，拖到机顶铝槽松手即可；也可以点选或双击开机。</div>
+                  <div class="mutation-alert" id="mutation-alert" hidden></div>
+
+                  <!-- 选中卡带时的静谧文字操作链（安装附属 / 还原 / 绑定 / 攻略 / 权重 / 仓库） -->
+                  <div class="eink-quick-links" id="eink-selected-links" hidden></div>
+
+                  <!-- 运行态纯中文建议 + 打孔纸带步骤（直接印在墨水屏上，不再套厚重外壳） -->
+                  <section class="oracle-ink-section" id="oracle-card" hidden>
+                    <div class="oracle-thinking-bar" aria-hidden="true"></div>
+                    <div class="oracle-head">
+                      <span>✦ AI 这一手建议</span>
+                      <span class="provider-ink" id="brain-pill">待命</span>
+                    </div>
+                    <div id="proposal-panel" class="proposal-empty">接入游戏并解除暂停后，纯中文招式与理由会直接落在这里。</div>
+                    <div class="weight-chips-row" id="rail-weight-chips" hidden></div>
+                    <ol class="plan-steps paper-tape-steps" id="plan-steps" hidden></ol>
+                    <div class="seal-row" id="proposal-controls" hidden>
+                      <button type="button" class="wax-confirm" id="btn-confirm">只出第一步</button>
+                      <button type="button" class="paper-btn small primary" id="btn-confirm-all" hidden>确认整套</button>
+                      <button type="button" class="slip-reject" id="btn-reject">先放一边</button>
+                    </div>
+                    <div class="rail-quick-row">
+                      <button type="button" id="suggest" class="eink-inline-btn" hidden>再算一手</button>
+                      <button type="button" id="btn-quick-reflect" class="eink-inline-btn" hidden>立即复盘</button>
+                      <button type="button" id="leave" class="eink-inline-btn warn-link" hidden>断开</button>
+                    </div>
+                  </section>
+
+                  <!-- 紧凑纯中文回执 -->
+                  <section class="receipt-ink-section" id="receipt-section" hidden>
+                    <div class="receipt-ink-head">
+                      <span>最近操作</span>
+                      <span id="call-stats">未连接</span>
+                    </div>
+                    <ul id="receipt-log" class="log-ribbon"><li class="muted">暂无出牌回执</li></ul>
+                  </section>
+                </div>
+
+                <!-- 墨水屏底部注脚行 -->
+                <div class="eink-foot-action">
+                  <span id="eink-foot-left">午后三点 · 日光桌面</span>
+                  <button type="button" class="eink-inline-btn" id="eink-foot-btn" hidden>模拟牌桌</button>
+                </div>
+
+                <!-- 锚定在墨水屏底部的超薄折叠详情抽屉（默认收起，永不泄漏英文原文、永不溢出视口） -->
+                <footer class="rail-drawer collapsed" id="rail-drawer">
+                  <div class="drawer-tabs">
+                    <button type="button" class="dtab" data-dtab="raw">原文</button>
+                    <button type="button" class="dtab" data-dtab="actions">招式 <em id="action-count">0</em></button>
+                    <button type="button" class="dtab" data-dtab="notes">手记</button>
+                    <button type="button" class="dtab-close" id="btn-drawer-toggle" title="展开或收起详情">展开 ▴</button>
+                  </div>
+                  <div class="drawer-body" id="drawer-body">
+                    <div class="dtab-pane" id="dtab-raw">
+                      <div class="raw-box" id="context-latest">原始协议文本折叠收在这里，主界面只显示中文摘要。</div>
+                    </div>
+                    <div class="dtab-pane" id="dtab-actions" hidden>
+                      <div id="action-list" class="action-chips"><div class="muted">当前无可用招式</div></div>
+                    </div>
+                    <div class="dtab-pane" id="dtab-notes" hidden>
+                      <div class="mini-subhead">本局手记</div>
+                      <ul id="strategy-notes" class="scribble-list"><li class="muted">牌局开始后会自动沉淀手记</li></ul>
+                      <div class="mini-subhead">当前游戏已注入攻略</div>
+                      <ul id="rail-playbook-list" class="scribble-list"><li class="muted">暂无已保存攻略</li></ul>
+                    </div>
+                  </div>
+                </footer>
+              </div>
+
+              <!-- 实体机身控件：机械三档拨杆 + 退带/开机 + 朱砂急停 -->
+              <div class="deck-controls" id="control-cluster">
+                <div class="mode-switch-well" id="mode-switch-well" role="radiogroup" aria-label="控制模式">
+                  <button type="button" class="rocker-btn mode-btn active" data-mode="advisor">军师</button>
+                  <button type="button" class="rocker-btn mode-btn" data-mode="semi">半自动</button>
+                  <button type="button" class="rocker-btn mode-btn" data-mode="auto">托管</button>
+                </div>
+                <div class="physical-key-row">
+                  <button type="button" class="hw-key eject-key" id="btn-eject-or-launch">⏏ 退带</button>
+                  <button type="button" class="hw-key stop-key" id="btn-pause" aria-pressed="false" title="紧急停手，切回人工核对">紧急暂停</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ==================== 视图 3：权重文件库（日光暖纸风格，完整保留全部功能与 ID） ==================== -->
+      <section class="view-pane paper-workspace" id="view-weights" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left">
+            <div class="sub-nav-strip">
+              <button type="button" class="sub-nav-link" data-jump-view="games">← 回插卡机</button>
+              <button type="button" class="sub-nav-link" data-jump-view="playbook">反思攻略本</button>
+              <button type="button" class="sub-nav-link active" data-jump-view="weights">权重文件库</button>
+              <button type="button" class="sub-nav-link" data-jump-view="settings">大脑与 MCP</button>
+              <button type="button" class="sub-nav-link" data-jump-view="update">热更新</button>
+            </div>
+            <h2>权重文件库 · 兼容开源《杀戮尖塔 2》权重</h2>
+            <p class="muted">支持自定义创建与编辑权重，直接兼容 <code>ebadon16/sts2-advisor</code>、<code>YuuLuo/spire-advisor</code> 评分表，以及 <code>SpireNet / AlphaDefect / sts2ai</code> 开源神经网权重建档与同步。</p>
+          </div>
+          <div class="head-actions">
+            <div class="game-switch-pills" id="weights-game-tabs"></div>
+            <button type="button" class="paper-btn primary" id="btn-weight-import-file">+ 导入本地权重文件</button>
+          </div>
+        </div>
+
+        <div class="weight-import-strip">
+          <form class="weight-url-form" id="weight-url-form">
+            <input id="weight-github-url" type="url" placeholder="粘贴 GitHub 权重链接（如 ironclad.json 或 removal-ratings.json）" required />
+            <button type="submit" class="paper-btn primary">从 GitHub 导入</button>
+          </form>
+          <div class="preset-row" id="weight-presets-row"></div>
+        </div>
+
+        <div class="playbook-split">
+          <div class="playbook-entries-col">
+            <div id="weights-list" class="playbook-list"></div>
+          </div>
+          <aside class="playbook-side-col">
+            <form class="side-card" id="weight-create-form">
+              <h3>新建自定义权重文件</h3>
+              <label>权重文件名称
+                <input id="wf-name" type="text" maxlength="64" placeholder="例如：铁甲战士高进阶选牌权重" required />
+              </label>
+              <div class="two-col-inline">
+                <label>适用角色
+                  <select id="wf-char">
+                    <option value="all">通用 / 全角色</option>
+                    <option value="ironclad">铁甲战士 (Ironclad)</option>
+                    <option value="silent">静默猎手 (Silent)</option>
+                    <option value="defect">故障机器人 (Defect)</option>
+                    <option value="regent">储君 (Regent)</option>
+                    <option value="necrobinder">亡灵契约师 (Necrobinder)</option>
+                    <option value="fool">愚者 (Fool)</option>
+                  </select>
+                </label>
+                <label>跳过阈值 (0-100)
+                  <input id="wf-skip" type="number" min="0" max="100" step="1" value="55" required />
+                </label>
+                <label>牌组软上限
+                  <input id="wf-cap" type="number" min="5" max="60" step="1" value="18" required />
+                </label>
+              </div>
+              <label><span>卡牌/物品权重条目（每行一条：<code>名称=分数</code> 或 <code>名称=S/A/B/C/D</code>）</span>
+                <textarea id="wf-entries" rows="4" placeholder="放血=96&#10;战斗专注=86&#10;痛击=68&#10;打击=20"></textarea>
+              </label>
+              <label>策略说明
+                <input id="wf-notes" type="text" maxlength="200" value="候选牌低于跳过阈值且牌组偏厚时果断 skip 跳过" />
+              </label>
+              <button type="submit" class="paper-btn primary">生成并启用权重文件</button>
+            </form>
+
+            <div class="side-card">
+              <h3>开源《杀戮尖塔 2》权重兼容说明</h3>
+              <ul class="runs-list">
+                <li><strong>评分权重</strong>：<code>ebadon16/sts2-advisor</code>、<code>YuuLuo/spire-advisor</code>、自定义 JSON/CSV，每回合自动带给 AI。</li>
+                <li><strong>神经网权重</strong>：安全解析 <code>.pt / .bin / .onnx</code> 文件头与摘要，支持同步至 SpireAdvisor 模型目录。</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 4：分游戏反思攻略本 ==================== -->
+      <section class="view-pane paper-workspace" id="view-playbook" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left">
+            <div class="sub-nav-strip">
+              <button type="button" class="sub-nav-link" data-jump-view="games">← 回插卡机</button>
+              <button type="button" class="sub-nav-link active" data-jump-view="playbook">反思攻略本</button>
+              <button type="button" class="sub-nav-link" data-jump-view="weights">权重文件库</button>
+              <button type="button" class="sub-nav-link" data-jump-view="settings">大脑与 MCP</button>
+              <button type="button" class="sub-nav-link" data-jump-view="update">热更新</button>
+            </div>
+            <h2>分游戏反思攻略本</h2>
+            <p class="muted" id="playbook-budget-tip">每局结束无论过关或未过关都会自动复盘；未过关反思默认更高权重（×2.0 vs 通关 ×1.0），下局优先避坑。</p>
+          </div>
+          <div class="head-actions">
+            <div class="game-switch-pills" id="playbook-game-tabs"></div>
+            <button type="button" class="paper-btn primary" id="btn-reflect-now">手动复盘当前局</button>
+          </div>
+        </div>
+
+        <div class="playbook-split">
+          <div class="playbook-entries-col">
+            <div id="playbook-list" class="playbook-list"></div>
+          </div>
+          <aside class="playbook-side-col">
+            <form class="side-card" id="playbook-add-form">
+              <h3>手动新增 / 补充攻略</h3>
+              <label>简短标题
+                <input id="pb-title" type="text" maxlength="48" placeholder="例如：牌组偏厚时果断跳过" required />
+              </label>
+              <label>适用局面
+                <input id="pb-situation" type="text" maxlength="40" placeholder="例如：选牌阶段 / 战斗 / 商店" value="选牌阶段" />
+              </label>
+              <label>具体教训（下局会自动带给 AI）
+                <textarea id="pb-lesson" rows="3" maxlength="220" placeholder="例如：卡组超过 18 张且核心成型后，低协同牌优先跳过。" required></textarea>
+              </label>
+              <label>反思类型与默认权重
+                <select id="pb-outcome">
+                  <option value="loss">未过关避坑教训（高权重 ×2.0）</option>
+                  <option value="abandoned">中途放弃止损教训（权重 ×1.8）</option>
+                  <option value="manual" selected>常规手写攻略（权重 ×1.5）</option>
+                  <option value="win">通关胜局经验（权重 ×1.0）</option>
+                </select>
+              </label>
+              <label>本局依据（可选）
+                <input id="pb-evidence" type="text" maxlength="180" placeholder="例如：第 2 层杂牌过多导致起手鬼抽" />
+              </label>
+              <label class="inline-check"><input id="pb-pinned" type="checkbox" /> 置顶优先带入下局</label>
+              <button type="submit" class="paper-btn primary">写入该游戏攻略本</button>
+            </form>
+
+            <div class="side-card">
+              <h3>最近复盘记录</h3>
+              <ul id="playbook-runs" class="runs-list"><li class="muted">暂无终局记录</li></ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 5：大脑调音、体验偏好与本机 MCP Server ==================== -->
+      <section class="view-pane paper-workspace creative" id="view-studio" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left"><h2>AI 工作台</h2><p class="muted" id="studio-status" role="status"></p></div>
+          <div class="head-actions">
+            <select id="studio-game" aria-label="创作游戏"><option value="sts2">杀戮尖塔 2</option></select>
+            <label class="inline-check"><input id="studio-offline" type="checkbox" checked /> 离线整理</label>
+            <button class="sub-nav-link" data-jump-view="settings">配置模型 ↗</button>
+          </div>
+        </div>
+        <div class="creative-grid">
+          <div class="creative-sheet studio-sheet">
+            <div class="head-actions">
+              <button class="pb-game-btn" id="studio-mode-chat" data-mode="chat">闲聊 / 复盘</button>
+              <button class="pb-game-btn" id="studio-mode-guide" data-mode="guide">写攻略</button>
+              <button class="pb-game-btn" id="studio-mode-weights" data-mode="weights">配权重</button>
+              <button class="pb-game-btn" id="studio-mode-adapter" data-mode="adapter">搭接口</button>
+            </div>
+            <div id="studio-thread" role="log" aria-label="当前对话"></div>
+            <textarea id="studio-input" rows="3" maxlength="16000" aria-label="给工作台的消息"></textarea>
+            <div class="head-actions">
+              <button class="paper-btn primary small" id="btn-studio-send">发送</button>
+              <button class="paper-btn small" id="btn-studio-cancel" hidden>停止</button>
+              <button class="sub-nav-link" id="studio-example">填入示例</button>
+              <button class="sub-nav-link" id="studio-clear">清空本页</button>
+              <small>Ctrl + Enter 发送</small>
+            </div>
+          </div>
+          <div class="creative-sheet proof-sheet">
+            <div id="studio-intro"><span class="folio">AIplay　/　创作手记</span><h2>留下一手好牌</h2>
+              <p>记得上次为什么输了？把那一回合写下来。聊清楚以后，换到「写攻略」，把下次想试的做法留在攻略本里。</p>
+              <p>想从现成作品开始，可以到工坊挑一份，点「拿来改写」。原作会留在原处。</p>
+              <button class="paper-btn small" data-jump-view="workshop">翻翻工坊 →</button></div>
+            <article id="studio-draft-card" hidden></article>
+          </div>
+        </div>
+      </section>
+      <section class="view-pane paper-workspace creative" id="view-workshop" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left"><h2>创意工坊</h2><p class="muted" id="workshop-status" role="status">本地作品库 · 用投稿文件互传，导入只会打开预览。</p></div>
+          <div class="head-actions">
+            <button class="sub-nav-link" id="btn-workshop-refresh">刷新</button>
+            <button class="paper-btn small" id="btn-workshop-import">导入投稿包</button>
+            <button class="paper-btn primary small" data-jump-view="studio">去创作 →</button>
+          </div>
+        </div>
+        <div class="creative-grid workshop-grid">
+          <div class="creative-sheet studio-sheet">
+            <div class="head-actions">
+              <button class="pb-game-btn active" data-ws-kind="all">全部</button>
+              <button class="pb-game-btn" data-ws-kind="guide">攻略</button>
+              <button class="pb-game-btn" data-ws-kind="weights">权重</button>
+              <button class="pb-game-btn" data-ws-kind="adapter">接口</button>
+              <button class="pb-game-btn" data-ws-kind="mine">我的</button>
+            </div>
+            <input id="workshop-search" type="search" placeholder="找游戏、作品或作者…" aria-label="筛选作品" />
+            <div id="workshop-list"></div>
+          </div>
+          <article class="creative-sheet proof-sheet" id="workshop-detail"></article>
+        </div>
+      </section>
+      <section class="view-pane paper-workspace" id="view-settings" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left">
+            <div class="sub-nav-strip">
+              <button type="button" class="sub-nav-link" data-jump-view="games">← 回插卡机</button>
+              <button type="button" class="sub-nav-link" data-jump-view="playbook">反思攻略本</button>
+              <button type="button" class="sub-nav-link" data-jump-view="weights">权重文件库</button>
+              <button type="button" class="sub-nav-link active" data-jump-view="settings">大脑与 MCP</button>
+              <button type="button" class="sub-nav-link" data-jump-view="update">热更新</button>
+            </div>
+            <h2>大脑引擎、桌面手感与本机 MCP 接入</h2>
+            <p class="muted">自由切换内置 API、本机 Ollama 或外部 MCP 助手，并独立控制插卡动效与轻音效（绝不触碰加密密钥）。</p>
+          </div>
+        </div>
+
+        <div class="settings-split">
+          <div class="settings-col">
+            <form id="model-form" class="side-card tuner-grid">
+              <h3>决策大脑与提速设置</h3>
+              <label>当前主力大脑
+                <select id="cfg-provider">
+                  <option value="openai">外部 OpenAI 兼容 API</option>
+                  <option value="ollama">本机 Ollama 离线模型</option>
+                  <option value="mcp">外部 MCP Agent 接管（OpenBot / Claude Code）</option>
+                  <option value="fixed-rule">固定测试策略（离线验协议）</option>
+                </select>
+              </label>
+              <label>接口地址（Base URL / Ollama）
+                <input id="cfg-base" type="url" placeholder="https://api.openai.com/v1" />
+              </label>
+              <label>模型名称（Model）
+                <input id="cfg-model" type="text" placeholder="gpt-6.2-sol / qwen2.5:7b" />
+              </label>
+              <label>API Key（Windows 系统加密保存，留空不改）
+                <input id="cfg-key" type="password" placeholder="输入 API Key（Windows 系统加密保存）" autocomplete="off" />
+              </label>
+              <div class="head-actions"><button type="button" class="paper-btn small" id="btn-fetch-models">拉取可用模型</button><small id="cfg-models-status" role="status">也可手填模型名称</small></div>
+              <div id="model-picker" hidden>
+                <input type="search" placeholder="筛选模型…" id="cfg-model-filter" aria-label="筛选模型" />
+                <select id="cfg-model-select" aria-label="选择可用模型"></select>
+              </div>
+              <label class="inline-check"><input type="checkbox" id="cfg-plan" checked /> 启用整回合批量规划（最多 6 步，遇新牌自动刹车）</label>
+              <label class="inline-check"><input type="checkbox" id="cfg-fast" checked /> 托管模式启用精简输出提速</label>
+              <label class="inline-check"><input type="checkbox" id="cfg-autodock" checked /> 插卡启游后自动嵌入左侧专属画框</label>
+              <label class="inline-check"><input type="checkbox" id="clear-key" /> 清除已保存的加密密钥</label>
+              <div class="tuner-foot">
+                <button type="submit" class="paper-btn primary" id="btn-save-model">保存大脑配置</button>
+                <span class="muted cfg-status-text" id="cfg-status">检查中…</span>
+              </div>
+            </form>
+
+            <div class="side-card experience-card">
+              <h3>插卡动效与桌面体验（独立保存，不动模型密钥）</h3>
+              <label class="inline-check"><input type="checkbox" id="pref-animations" checked /> 开启轻快开机动画、插卡滑入与启动剧场</label>
+              <label class="inline-check"><input type="checkbox" id="pref-reduce-motion" /> 减弱动态过渡（插卡直接落位）</label>
+              <label class="inline-check"><input type="checkbox" id="pref-sound" /> 开启轻量桌游提示音（默认关闭）</label>
+              <div class="strip-actions">
+                <button type="button" class="paper-btn small" id="btn-replay-boot">重播开机动画</button>
+                <button type="button" class="paper-btn small" id="btn-settings-preview-sts2">预览尖塔剧场</button>
+                <button type="button" class="paper-btn small" id="btn-settings-preview-balatro">预览小丑牌剧场</button>
+                <button type="button" class="paper-btn small" id="btn-settings-preview-inscryption">预览邪恶冥刻</button>
+                <button type="button" class="paper-btn small" id="btn-settings-preview-stardew">预览星露谷</button>
+                <button type="button" class="paper-btn small primary" id="btn-settings-diagnostics">一键系统体检</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-col">
+            <div class="side-card mcp-card">
+              <h3>本机 MCP Server（仅 127.0.0.1 回环鉴权）</h3>
+              <p class="muted">默认关闭。开启后 OpenBot 或 Claude Code 可读局面、提连招、写攻略，严守三档模式与急停，永不暴露 API Key。</p>
+              <div class="mcp-row">
+                <span class="mcp-status-pill" id="mcp-status-pill">已关闭</span>
+                <label class="port-inline">端口
+                  <input id="mcp-port" type="number" min="1024" max="65535" value="18765" />
+                </label>
+                <button type="button" class="paper-btn primary" id="btn-mcp-toggle">开启本机 MCP</button>
+              </div>
+              <div class="mcp-info-grid">
+                <div><span class="muted">Streamable HTTP：</span><code id="mcp-url">http://127.0.0.1:18765/mcp</code></div>
+                <div><span class="muted">访问令牌：</span><code id="mcp-token">未生成</code></div>
+                <div><span class="muted">stdio 桥接脚本：</span><code id="mcp-bridge-path">-</code></div>
+              </div>
+              <div class="strip-actions">
+                <button type="button" class="paper-btn small" id="btn-copy-mcp-http">复制 HTTP 配置</button>
+                <button type="button" class="paper-btn small" id="btn-copy-mcp-stdio">复制 stdio 配置</button>
+                <button type="button" class="paper-btn small ghost" id="btn-rotate-mcp">重置令牌</button>
+              </div>
+              <div class="mini-subhead">已接入的外部助手会话</div>
+              <ul id="mcp-clients" class="scribble-list"><li class="muted">暂无外部 MCP 会话</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 6：热更新与版本回滚 ==================== -->
+      <section class="view-pane paper-workspace" id="view-update" hidden>
+        <div class="pane-head">
+          <div class="pane-head-left">
+            <div class="sub-nav-strip">
+              <button type="button" class="sub-nav-link" data-jump-view="games">← 回插卡机</button>
+              <button type="button" class="sub-nav-link" data-jump-view="playbook">反思攻略本</button>
+              <button type="button" class="sub-nav-link" data-jump-view="weights">权重文件库</button>
+              <button type="button" class="sub-nav-link" data-jump-view="settings">大脑与 MCP</button>
+              <button type="button" class="sub-nav-link active" data-jump-view="update">热更新</button>
+            </div>
+            <h2>热更新与版本回滚</h2>
+            <p class="muted">界面、中文词表、规划策略与反思模板支持 Ed25519 签名小包热更新，异常自动回滚内置兼容版。</p>
+          </div>
+        </div>
+        <div class="side-card stamp-desk">
+          <div class="stamp-meta">
+            <span class="postmark">业务层 v<strong id="rt-ver">1.0.0</strong></span>
+            <span class="ver-stamp" id="shell-ver-stamp">壳层 v1.0.0</span>
+            <span class="ver-stamp" id="shell-api-ver">Shell API v2</span>
+            <span class="muted" id="rt-commit">随程序内置</span>
+          </div>
+          <label class="url-field">Git 发布直链（HTTPS；留空则选择本地 .hub 签名包）
+            <input type="url" id="release-url" placeholder="https://…/runtime-v1.0.0.hub" />
+          </label>
+          <div class="strip-actions">
+            <button type="button" class="paper-btn" id="btn-check-update">检查更新</button>
+            <button type="button" class="paper-btn primary" id="btn-pull-update">导入 / 拉取签名包</button>
+            <button type="button" class="paper-btn danger" id="btn-rollback">回滚至内置版</button>
+          </div>
+          <p class="muted" id="update-msg">当前运行内置稳定业务层。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 悬浮拖拽实体副本层（Pointer Events，6px 抬起不透明副本） -->
+  <div class="drag-layer" id="drag-layer" aria-hidden="true"></div>
+
+  <!-- 统一应用内优雅模态弹窗（安装预览 / 系统体检 / 表单编辑 / 确认框，彻底无 window.prompt） -->
+  <div class="app-modal-backdrop" id="app-modal" hidden role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="app-modal-dialog" id="app-modal-dialog">
+      <div class="app-modal-head">
+        <h3 id="app-modal-title">窗口标题</h3>
+        <button type="button" class="modal-close-btn" id="btn-modal-close" aria-label="关闭窗口">×</button>
+      </div>
+      <div class="app-modal-body" id="app-modal-body"></div>
+      <div class="app-modal-error" id="app-modal-error" hidden></div>
+      <div class="app-modal-foot" id="app-modal-foot"></div>
+    </div>
+  </div>
+
+  <script src="./creative.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

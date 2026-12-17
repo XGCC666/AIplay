@@ -1,0 +1,21 @@
+const {fixtureDir}=require('./fixture.cjs')
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {download,Updates}=require('../lib/updates')
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path')
+const {pack}=require('../tools/release.cjs')
+test('Git raw file download with a simulated HTTPS response, signed installation and redirect policy',async t=>{
+  const {privateKey,publicKey}=crypto.generateKeyPairSync('ed25519')
+  const packet=pack('runtime',5,privateKey)
+  const url='https://example.invalid/author/repo/main/runtime.hub'
+  t.mock.method(globalThis,'fetch',async(actual,options)=>{
+    assert.equal(actual.href,url);assert.equal(options.redirect,'error')
+    return new Response(packet,{status:200})
+  })
+  fs.mkdirSync('.tmp',{recursive:true})
+  const u=new Updates(fixtureDir('download-'),path.resolve('runtime'),publicKey.export({format:'pem',type:'spki'}))
+  const raw=await download(url)
+  assert(u.inspect(raw).available)
+  u.stage(raw);u.healthy()
+  assert.equal(u.inspect(raw).available,false)
+})
