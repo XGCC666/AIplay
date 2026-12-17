@@ -2,26 +2,54 @@
 
 > **v1.0.0** · 面向单机独立游戏的本地 AI 桌面工作台与「午后三点的插卡机」
 >
-> **项目渊源**：本项目是从开源项目 **[`VedalAI/neuro-sdk`](https://github.com/VedalAI/neuro-sdk)**（MIT 许可证）的本地 WebSocket 协议规范演变而来的独立软件实现，并在其基础上发展为集成了桌面插卡交互、离线/在线 AI 工作台、本地创意工坊、分游戏权重与攻略记忆、整回合连招安全机制及本机 MCP 服务的完整独立游戏 AI 中枢。
+> **项目渊源**：本项目是从开源项目 **[`VedalAI/neuro-sdk`](https://github.com/VedalAI/neuro-sdk)**（MIT 许可证）的本地 WebSocket 协议规范演变而来的独立软件实现，并在此基础上发展为集成了实体插卡桌面交互、在线/离线 AI 工作台、本地创意工坊、分场景权重与反思攻略本、整回合连招刹车及本机鉴权 MCP 服务的完整独立游戏 AI 中枢。
 
 ---
 
 ## 项目起源与合规说明
 
-`AIplay` 最初以兼容 `VedalAI/neuro-sdk`（MIT）通信协议的本地中枢为起点，随后围绕「让玩家安全、可控、顺手地和 AI 一起玩单机独立游戏」这一目标持续演化，逐步形成了独立的壳层与业务运行时架构：
+`AIplay` 最初以兼容 `VedalAI/neuro-sdk`（MIT）通信协议的本地中枢为起点，随后围绕「让玩家安全、可控、顺手地和 AI 一起玩单机独立游戏」持续演化，形成了独立的桌面壳层与可热更新业务运行时：
 
-- **协议演进**：保留对 `VedalAI/neuro-sdk` 协议（`startup` / `context` / `actions/register` / `actions/unregister` / `action` / `action/result`）的完整兼容，同时扩展了演练模式（`rehearsal: true`）、整回合确定性连招与抽牌突变刹车、单局状态机与本机鉴权 MCP Server。
+- **协议演进**：完整兼容 `VedalAI/neuro-sdk` 核心消息流（`startup` / `context` / `actions/register` / `actions/unregister` / `actions/force` / `action` / `action/result`），并扩展了只读演练标记（`rehearsal: true`）、整回合确定性连招与抽牌突变刹车、单局状态机以及本机鉴权 MCP Server。
 - **开源致谢**：完整保留上游 `VedalAI/neuro-sdk` 的 MIT 版权声明，详见 [`notices/neuro-sdk-MIT.txt`](./notices/neuro-sdk-MIT.txt) 与 [`runtime/LICENSE-THIRD-PARTY.md`](./runtime/LICENSE-THIRD-PARTY.md)。
-- **商标与内容边界**：本项目为独立开源软件，**不使用** Neuro-sama 或 Vedal 相关的商标、品牌、角色美术或语音素材；主程序与发布包**绝不夹带分发**第三方游戏 Mod 二进制、受版权保护的游戏图片或外部音效。
+- **商标与内容边界**：本项目为独立开源软件，**不使用** Neuro-sama 或 Vedal 相关的商标、品牌、角色美术或语音素材；仓库源码与发行包**绝不夹带分发**第三方游戏 Mod 源码/二进制、受版权保护的游戏图片或外部音效。
 - **适用范围**：仅面向单机或官方允许 Mod 的独立游戏，不触碰任何联机反作弊系统。
+
+---
+
+## 总体架构
+
+```mermaid
+flowchart LR
+  subgraph Games["游戏端（用户自备游戏与外部插件）"]
+    G1["WebSocket 游戏端\n(如 STS2 / Inscryption 插件)"]
+    G2["HTTP / JSON-RPC 游戏端\n(如 Balatro / Stardew 桥)"]
+  end
+
+  subgraph Adapters["统一 TypeScript 适配层（独立仓库）"]
+    A1["aiplay-adapter-*\n(Node.js 24.12+ · 单在途 / 校验 / 只读默认)"]
+  end
+
+  subgraph Hub["AIplay 桌面中枢 (127.0.0.1:8000)"]
+    S["shell/ 原生壳层\n插卡嵌框 · 唯一发送口 · 体检 · 工坊 · 热更验签"]
+    R["runtime/ 业务运行时\n决策大脑 · 场景权重 · 语义转译 · 桌面 UI"]
+    M["本机 MCP Server\n(默认关闭 · Bearer 鉴权)"]
+  end
+
+  G1 <-->|"ws://127.0.0.1:1810x"| A1
+  G2 <-->|"http://127.0.0.1:<port>"| A1
+  A1 <-->|"aiplay-neuro-v1\nws://127.0.0.1:8000"| S
+  S <--> R
+  M <--> S
+```
 
 ---
 
 ## 核心特性
 
 ### 1. 「午后三点的插卡机」实体桌游桌面
-- **实体卡带与物理交互**：左侧暖纸桌面陈列复古顶插 ROM 卡带；右侧实体插卡机支持拖拽插卡入槽、双击/回车开机与 **「⏏ 退带」** 安全归还独立游戏窗口（不断关游戏进程）。
-- **本机真实图标与封面直出**：`shell/game-art.ts` 在本地只读读取已安装 Steam 游戏的合法缓存或提取本机 `.exe` 图标，渲染卡带贴纸与槽口露签；软件安装包本身不打包任何游戏版权图片。
+- **实体卡带与物理交互**：左侧暖纸桌面陈列复古顶插 ROM 卡带；右侧实体插卡机支持拖拽插卡入槽、双击/回车开机与 **「⏏ 退带」** 安全归还独立游戏窗口（不关闭游戏进程）。
+- **本机真实图标与封面直出**：`shell/game-art.ts` 在本地只读读取已安装 Steam 游戏的合法缓存或提取本机 `.exe` 图标，渲染卡带贴纸与槽口露签；安装包本身不打包任何游戏版权图片。
 - **一体化原位游戏画框**：支持将游戏窗口原位嵌入左侧画框，切页、打开弹窗或菜单时自动退让避让，退出或退带时按原样还原窗口位置与样式。
 - **一整张语义墨水屏**：集中呈现连接状态、游戏护档提示（例如星露谷主菜单自动暂停）、中文连招打孔纸带与抽牌急停截断提示。
 
@@ -41,7 +69,7 @@
 - **本地 JSON 投稿包互传**：支持导入/导出 `aiplay-workshop-v1` 格式 JSON（128 KiB 上限，自动拦截常见密钥与本机路径样式）；当前为纯本地作品库，不向任何公网服务器自动上传。
 - **单文件演练桥导出**：可把接口作品导出为 `.cjs` 只读演练脚本，手动以 Node.js 24 运行（仅连本机端口、8 秒后自动撤销动作、拒绝执行真实操作），方便开发者先跑通协议闭环。
 
-### 5. 场景隔离权重库 & 单局反思攻略本
+### 5. 场景隔离权重库与单局反思攻略本
 - **分场景权重隔离**：评分表区分 `reward`（选牌）/ `combat`（战斗）/ `shop`（商店）/ `all`（通用）。选牌阶段给某张牌打低分（不想再拿），不会阻止战斗阶段用手里已有卡牌打出斩杀。
 - **开源权重兼容**：分游戏存放在 `%APPDATA%\IndieAIHub\games\<gameId>\weights\`，支持应用内编辑导出，并兼容社区常见评分 JSON/CSV 与神经网权重建档。
 - **单局反思攻略本**：自动跟踪单局状态机，区分通关（`win` ×1.0）、战败（`loss` ×2.0）、中途放弃（`abandoned` ×1.8）与局中手记（`manual` ×1.5），在下一局按字数预算优先注入关键避坑经验。
@@ -55,8 +83,8 @@
 ## 快速上手（Windows x64 便携版）
 
 ### 下载与启动
-1. 前往本仓库的 **[GitHub Releases](../../releases)** 下载最新版本的 `AIplay-1.0.0-windows-x64.zip`。
-2. （推荐）对照同版本的 `SHA256SUMS.txt` 校验压缩包哈希。
+1. 前往 **[v1.0.0 Release 页面](https://github.com/XGCC666/AIplay/releases/tag/v1.0.0)**，直接下载 **[`AIplay-1.0.0-windows-x64.zip`](https://github.com/XGCC666/AIplay/releases/download/v1.0.0/AIplay-1.0.0-windows-x64.zip)**。
+2. （推荐）下载同版本的 `SHA256SUMS.txt` 校验文件完整性（覆盖 Windows 便携包、工坊示例包 `AIplay-1.0.0-workshop.zip` 与签名业务包 `runtime-v1.0.0.hub`）。
 3. 解压到任意目录，双击运行 `AIplay.exe`。
 
 > **说明**：
@@ -73,6 +101,8 @@
 
 ## 游戏接入现状与统一适配生态
 
+### 主程序内置游戏库与伴侣模式
+
 AIplay 主程序自带 Steam 游戏库扫描，目前已支持以下游戏的接入、社区安装指引或专属画框伴侣模式：
 
 | 游戏 | 接入方式 / 协议 | 能力说明与安全边界 |
@@ -84,10 +114,19 @@ AIplay 主程序自带 Steam 游戏库扫描，目前已支持以下游戏的接
 | **《喂龙高手》** *(Feed the Scorchpot)* | `window`（专属画框伴侣） | 仅启动与原位嵌框伴侣，不修改游戏文件、不读取局面也不发送动作 |
 | **社区收录游戏** *(如《泰拉瑞亚》《杀戮尖塔》初代等)* | 牛皮纸套「社区 · 待装」 | 展示上游开源仓库、透明安装预览与还原入口，不自动执行未核验脚本 |
 
-### 统一语言游戏适配模板（多仓库生态）
-为了让 AIplay 后续接入更多独立游戏时有一致、易维护、不依赖拼凑第三方程序的统一工程规范，我们正在将各游戏接入构筑重构成**统一语言**的标准化模板与独立适配仓库（含统一协议 SDK、标准清单、离线演练与自动化测试）：
+### 统一语言游戏适配生态（TypeScript / Node.js 24.12+ · `v0.1.0`）
 
-- 通用适配模板与各游戏独立适配仓库发布完成后，将在此处列出完整仓库导航与接入指南。
+为了让后续接入任何新游戏都拥有统一的协议层、安全边界与测试规范，我们从主程序中抽离出一套**原创、零外部 Mod 夹带、统一 TypeScript 实现**的适配器模板与四个独立游戏适配项目（MIT 开源）：
+
+| 仓库 | 传输协议 | 默认游戏端口 | 能力范围与核心约束 | 当前验证状态 |
+| --- | --- | --- | --- | --- |
+| **[`aiplay-adapter-template`](https://github.com/XGCC666/aiplay-adapter-template)** | WebSocket / HTTP | `18100` | 通用适配模板与脚手架（`npm run new` 一键生成新项目），内置 Signal Garden 示例、只读演练、单在途与回执停机保护 | 10/10 单元 + AIplay 中枢联调通过 |
+| **[`aiplay-adapter-sts2`](https://github.com/XGCC666/aiplay-adapter-sts2)** | WebSocket | `18101` | 杀戮尖塔 2：对接外部 `.NET 9 / neuro-sts2`；开放 18 项战斗/选牌/地图/奖励/商店/事件白名单动作，拒联机与开档 | 10/10 单元 + 中枢联调（待真实游戏实机验收） |
+| **[`aiplay-adapter-balatro`](https://github.com/XGCC666/aiplay-adapter-balatro)** | HTTP (JSON-RPC) | `12346` | 小丑牌：对接外部 `BalatroBot`；按阶段开放 14 项盲注/出弃牌/结算/商店/补充包动作，隐藏暗牌，不自动开局 | 11/11 单元 + 中枢联调（待真实游戏实机验收） |
+| **[`aiplay-adapter-inscryption`](https://github.com/XGCC666/aiplay-adapter-inscryption)** | WebSocket | `18102` | 邪恶冥刻：按 `NeuroInscryption 1.2.0` 枚举约束 10 项动作，拒投降；中枢暂停仅约束此通道 | 10/10 单元 + 中枢联调（正式 Steam 握手尚未证实） |
+| **[`aiplay-adapter-stardew`](https://github.com/XGCC666/aiplay-adapter-stardew)** | HTTP | `7850` | 星露谷物语：对接 `SMAPI + JunimoBridge 0.4.0`；仅状态摘要与 `face` 原地转向，主菜单自动撤动作并暂停 | 11/11 单元 + 中枢联调（待真实游戏实机验收） |
+
+> **使用提示**：这四个独立适配器均为**外置进程**，尚未替换已发布的 `AIplay v1.0.0` 内置桥。使用时请确保**同一牌桌不要同时启用内置桥和独立适配器**。所有仓库仅包含适配器源码与测试夹具，不含任何游戏本体、加载器或第三方 Mod。
 
 ---
 
